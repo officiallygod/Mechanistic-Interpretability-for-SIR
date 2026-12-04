@@ -1724,6 +1724,17 @@
         take: 'Track the error term explicitly when splicing; use attribution patching to bridge language-blind layer4 features to task actions.',
         caveat: 'Open-loop language tasks; keeping the error term can hide excluded-object leakage.' },
       { id: 'p-batchtopk', n: 'P5', arxiv: '2412.06410', score: 9, cls: 'SAE Architecture', cat: 'sae', addedBy: 'allen',
+          notesAuthor: 'A',
+          notesDate: 'Dec 04, 2026',
+          notesSummary: 'Validated for our 4x4 RoboCasa grid: empty wall/countertop cells need almost zero features, while dense cells (drawer handle + gripper) need many. BatchTopK allocates Top(B*K) across the batch during training and uses one global threshold at inference, giving lower MSE at the same average L0 and cleaner explainability because empty cells stop firing noisy placeholder latents.',
+          notesTable: {
+            headers: ['Scene Cell Type', 'Fixed TopK (K=32)', 'BatchTopK (avg K=32)', 'Why It Helps Us'],
+            rows: [
+              ['Empty wall / background', 'Forced to fire 32 (noise)', 'Fires ~0 to 2 features', 'Cleaner kept set, less background noise'],
+              ['Drawer handle + gripper', 'Capped at 32 (drops detail)', 'Fires 40 to 60+ features', 'Higher fidelity on manipulation targets'],
+              ['Overall reconstruction', 'Higher MSE at same L0', 'Lower MSE at same L0', 'Better SAE baseline without tuning L1']
+            ]
+          },
         title: 'BatchTopK Sparse Autoencoders', meta: 'Bussmann, Leask, Nanda, 2024',
         context: 'LLM activations where different tokens carry different amounts of information.',
         whyUs: 'Solves a major flaw of standard TopK (P3) on our 4x4 RoboCasa grid: empty wall or countertop cells should fire ~0 object latents, while cluttered cells around the drawer handle and gripper need more active latents. BatchTopK stops empty cells from polluting our kept set with noise.',
@@ -1756,6 +1767,17 @@
         take: 'Ablate latent sets across all cells of an object box, never one latent in one cell, and always report random-feature and random-region controls.',
         caveat: 'Classifier, one layer, eight hand-picked features; coarse 7 x 7 localization.' },
       { id: 'p-cones', n: 'P9', arxiv: '2512.07355', score: 9, cls: 'Vision SAE (ResNet)', cat: 'vision', addedBy: 'allen',
+          notesAuthor: 'A',
+          notesDate: 'Dec 04, 2026',
+          notesSummary: 'Validated insight: an SAE will not automatically learn human-level concepts unless you hit the sweet spot of K (active features per vector) and M (total dictionary width). Tested on ResNet-50 (ImageNet & CUB), containment of human concepts peaks at an intermediate K and M rather than at extremes. We must sweep K and M systematically on ResNet-18 instead of guessing one fixed pair.',
+          notesTable: {
+            headers: ['Parameter', 'Too Low / Small', 'Sweet Spot (Target)', 'Too High / Wide'],
+            rows: [
+              ['K (Active features)', 'Underfits; drops valid objects', 'Balanced active capacity', 'Polysemantic leakage returns'],
+              ['M (Dictionary width)', 'Superposition stays tangled', 'Clean concept cone alignment', 'Feature splitting & fragmentation'],
+              ['Our ResNet-18 sweep', 'K=8, M=1024 (too tight)', 'Sweep K in {16,32,48}, M in {2048,4096}', 'K=64+, M=8192+ (fragments)']
+            ]
+          },
         title: 'A Geometric Unification of Concept Learning with Concept Cones', meta: 'Rocchi, Fel, Franchi, Dec 2025',
         context: 'ResNet-50, ViT, and DINOv2 on ImageNet and CUB, directly benchmarking TopK, BatchTopK, and JumpReLU SAEs.',
         whyUs: 'Directly uses ResNet + TopK/BatchTopK/JumpReLU and gives quantitative containment metrics to test whether unsupervised SAE latents actually cover whole-object concept geometry vs. fragmented local pixel patterns.',
@@ -1788,6 +1810,45 @@
       if (addedBy === 'allen') return `<span class="px-2 py-0.5 text-[10px] font-mono font-semibold bg-shio-indigo/10 text-shio-indigo border border-shio-indigo/25">Allen</span>`;
       return `<span class="px-2 py-0.5 text-[10px] font-mono font-semibold bg-shio-vermillion/15 text-shio-vermillion border border-shio-vermillion/30">Luca</span>`;
     }
+      function getNotesIndicator(p) {
+        const letter = p.addedBy === 'both' ? 'A/L' : (p.addedBy === 'allen' ? 'A' : 'L');
+        const hasNotes = Boolean(p.notesSummary);
+        const cls = hasNotes
+          ? 'bg-ios-blue text-white border-ios-blue shadow-sm hover:bg-ios-blueHover'
+          : 'bg-black/5 dark:bg-white/10 text-ios-secondary border-ios-border dark:border-ios-darkBorder hover:text-ios-text';
+        const title = hasNotes ? 'View validated reading notes & table' : 'No manual reading notes yet';
+        return `<button onclick="openNotesModal('${p.id}')" title="${title}" class="btn-ios px-2 py-0.5 rounded-full border font-mono text-[10px] font-bold transition ${cls}">${letter}${hasNotes ? ' &middot; Notes' : ''}</button>`;
+      }
+
+      function openNotesModal(paperId) {
+        const p = PAPERS.find(x => x.id === paperId);
+        if (!p) return;
+        const letter = p.addedBy === 'both' ? 'A/L' : (p.addedBy === 'allen' ? 'A' : 'L');
+        document.getElementById('notesModalBadge').textContent = `${p.n} · ${letter} Reading Notes`;
+        document.getElementById('notesModalDate').textContent = p.notesDate || 'Pending manual notes';
+        document.getElementById('notesModalTitle').textContent = p.title;
+        document.getElementById('notesModalSummary').textContent = p.notesSummary || 'No manual reading notes added for this paper yet.';
+        const wrap = document.getElementById('notesModalTableWrap');
+        if (p.notesTable && p.notesTable.rows && p.notesTable.rows.length) {
+          const ths = p.notesTable.headers.map(h => `<th class="px-3 py-2 text-left font-mono text-[10px] uppercase tracking-wider text-ios-secondary">${h}</th>`).join('');
+          const trs = p.notesTable.rows.map(r => `<tr class="border-t border-ios-border dark:border-ios-darkBorder">${r.map((c, idx) => `<td class="px-3 py-2 ${idx === 0 ? 'font-semibold text-ios-text dark:text-ios-darkText' : 'text-ios-secondary'}">${c}</td>`).join('')}</tr>`).join('');
+          wrap.innerHTML = `<table class="w-full text-[11px]"><thead class="bg-black/5 dark:bg-white/5"><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+          wrap.classList.remove('hidden');
+        } else {
+          wrap.innerHTML = '';
+          wrap.classList.add('hidden');
+        }
+        document.getElementById('notesModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeNotesModal() {
+        const modal = document.getElementById('notesModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
 
     function getScoreBadge(score) {
       const filled = Math.round(score / 2);
@@ -1876,6 +1937,7 @@
                 <span class="font-mono text-[10px] font-bold px-2 py-0.5 bg-shio-charcoal text-shio-ivory">${p.n}</span>
                 <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 bg-shio-sand text-shio-charcoal border border-shio-charcoal/15">${p.cls}</span>
                 ${getAuthorChip(p.addedBy)}
+                  ${getNotesIndicator(p)}
               </div>
               <h3 class="font-editorial font-medium text-lg sm:text-xl text-shio-charcoal leading-snug pt-0.5">${p.title}</h3>
               <div class="text-[11px] text-shio-charcoal/70">${p.meta} | <span class="font-mono">arXiv:${p.arxiv}</span></div>
