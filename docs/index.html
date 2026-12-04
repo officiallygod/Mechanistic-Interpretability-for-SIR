@@ -1712,6 +1712,19 @@
     // -------------------------------------------------------------
     const PAPERS = [
       { id: 'p-event', n: 'P1', arxiv: '2605.17204', score: 9, cls: 'Robot-Policy SAE', cat: 'robot', addedBy: 'luca',
+          notesAuthor: 'L',
+          notesDate: 'Dec 04, 2026',
+          notesSummary: 'Goal-conditioned VLA setup. Splicing the full SAE reconstruction into OpenVLA breaks the policy at early and middle layers, but not at the last layer (L31), which is the one they use for all further experiments.',
+          notesTable: {
+            headers: ['Aspect', 'Note'],
+            rows: [
+              ['Setup', 'Goal-conditioned (language-instructed) VLA policies: OpenVLA and pi0.5'],
+              ['Finding', 'Only tapping and using the reconstruction in the last layer of the VLA does not reduce the success rate to 0% (L31: 34.8% vs. 68.0% unmodified; L0/L16/L24: about 0%)'],
+              ['Note for us', 'Check SIR’s action selection before taking the latent set for granted'],
+              ['Open question', 'Can we replace features instead of removing them?'],
+              ['Open question', 'Does it make sense to first train the SAE with MSE and then finetune it in the closed loop (while keeping the reconstruction error low)?']
+            ]
+          },
         title: 'Event-Grounded Sparse Autoencoders for Vision-Language-Action Policies', meta: 'Jin, Chatterjee, Kumar, Paleja (Purdue), 2026',
         context: 'Transformer VLA residual streams (OpenVLA, pi0.5) grounded to kinematic motion events.',
         whyUs: 'Shows why high SAE activation alone never proves an object belongs in our kept set: you must verify spliced policy fidelity first and compare feature removal against a random-alive-latent baseline.',
@@ -1763,6 +1776,18 @@
         take: 'Preferred upgrade over fixed per-cell TopK for our 4x4 and 8x8 RoboCasa spatial grids.',
         caveat: 'Evaluated on LLMs; global inference threshold must be calibrated across all 16 spatial cells.' },
       { id: 'p-conceptsae', n: 'P6', arxiv: '2509.22015', score: 9, cls: 'Vision SAE (ResNet-18, spatial)', cat: 'vision', addedBy: 'luca',
+          notesAuthor: 'L',
+          notesDate: 'Dec 04, 2026',
+          notesSummary: 'Downstream tasks were gender classification (CelebA) and object classification (ImageNet-1k). Deeper layers are spatially fused, which makes localization difficult.',
+          notesTable: {
+            headers: ['Aspect', 'Note'],
+            rows: [
+              ['Downstream task', 'Gender classification (CelebA) and object classification (ImageNet-1k)'],
+              ['Depth', 'Deeper layers are spatially fused, making localization difficult'],
+              ['Idea for us', 'Tap earlier (layer3) if localization with the layer4 tap fails'],
+              ['Downside of shallow layers', 'Might not grasp concepts and only focus on edges, textures or parts of objects']
+            ]
+          },
         title: 'Concept-SAE: A Controllable and Invertible Concept Interface for Sparse Autoencoders', meta: 'Ding, Chen, Zhao, Xu (CUHK), 2025',
         context: 'Image classification on ResNet-18 (CelebA, ImageNet) and ViT-B/32. SAE on the spatial feature maps of several ResNet layers, with concept tokens that predict an existence score and a spatial mask.',
         whyUs: 'The only spatial SAE on our exact backbone that also writes edited features back into the network. Its masks are a finer version of our bounding-box grounding, and it warns that deep ResNet layers are spatially fused, which matters for our 4 x 4 layer4 tap.',
@@ -1771,6 +1796,9 @@
         take: 'Ground latents spatially and validate them by substituting the edited map back into the forward pass; prefer layer3 if layer4 latents do not stay inside object boxes.',
         caveat: 'Supervised concepts and classification only; evidence of corrections is mostly qualitative.' },
       { id: 'p-aircraft', n: 'P7', arxiv: '2606.15468', score: 8, cls: 'Vision SAE (CNN, spatial)', cat: 'vision', addedBy: 'luca',
+          notesAuthor: 'L',
+          notesDate: 'Dec 04, 2026',
+          notesSummary: 'read',
         title: 'Analyzing Visual Aircraft Representations with Sparse Autoencoders', meta: 'Sharma, 2026',
         context: 'ConvNeXt-Tiny classifier on FGVC-Aircraft. SAE (768 to 8192, L1) on the 7 x 7 final-stage feature map before global average pooling, one sample per grid cell.',
         whyUs: 'Closest CNN analogue to our pre-GAP spatial tap, with causal tests against random controls in both input space and feature space.',
@@ -1818,6 +1846,17 @@
         take: 'Use MSAE hierarchy and Pareto metrics directly in our Seminar comparison table to contrast flat vs. multi-granularity visual detection.',
         caveat: 'Tested on pooled CLIP/SigLIP embeddings rather than 4x4/8x8 spatial ResNet-18 feature maps.' },
       { id: 'p-usae', n: 'P10', arxiv: '2502.03714', score: 9, cls: 'Vision SAE (Multi-View)', cat: 'vision', addedBy: 'allen',
+          notesAuthor: 'L',
+          notesDate: 'Dec 04, 2026',
+          notesSummary: 'Each decoder is trained only with its own model’s encoder, but all encoders are trained together to align the latent embedding. This is basically a cross validation across models for concepts.',
+          notesTable: {
+            headers: ['Aspect', 'Note'],
+            rows: [
+              ['Training', 'Decoder trained only using its own model’s encoder; all encoders trained together to align the latent embedding'],
+              ['Interpretation', 'Basically a cross validation across models for concepts'],
+              ['Usable for us?', 'Sadly no: we use the SAE cell by cell, so features from two different camera angles should not even align']
+            ]
+          },
         title: 'Universal Sparse Autoencoders: Interpretable Cross-Model Concept Alignment', meta: 'Thasarathan et al., ICML 2025',
         context: 'Cross-model vision alignment across CNNs (ResNets) and ViTs on natural image benchmarks.',
         whyUs: 'Directly supports combining and aligning our two independent RoboCasa camera ResNet-18s (left + right views) into a shared concept space, giving concrete alignment metrics to test whether both views detect the same objects or separate pixel cues.',
@@ -1847,7 +1886,7 @@
     function openNotesModal(paperId) {
       const p = PAPERS.find(x => x.id === paperId);
       if (!p) return;
-      const letter = p.addedBy === 'both' ? 'A / L' : (p.addedBy === 'allen' ? 'A' : 'L');
+      const letter = p.notesAuthor || (p.addedBy === 'both' ? 'A / L' : (p.addedBy === 'allen' ? 'A' : 'L'));
       document.getElementById('notesModalBadge').textContent = `${p.n} · ${letter} Reading Notes`;
       document.getElementById('notesModalDate').textContent = p.notesDate || 'Pending manual notes';
       document.getElementById('notesModalTitle').textContent = p.title;
