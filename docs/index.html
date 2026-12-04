@@ -1798,6 +1798,18 @@
         take: 'Use its sparsity/expansion sweet-spot metrics to judge whether ResNet-18 layer3/layer4 latents align with whole objects or fine pixel parts.',
         caveat: 'Evaluated on single-step image classification rather than RoboCasa manipulation frames.' },
       { id: 'p-msae', n: 'P9', arxiv: '2502.20578', score: 9, cls: 'Vision SAE (Hierarchy)', cat: 'vision', addedBy: 'allen',
+          notesAuthor: 'A',
+          notesDate: 'Dec 04, 2026',
+          notesSummary: 'Validated insight: reconstructing ResNet inputs faithfully matters just as much as sparsity. Instead of forcing random sparse features at one rigid K, Matryoshka SAE slowly builds k (k1 < k2 < ... < kh) in a nested ladder so the SAE learns coarse object concepts first and refines finer parts on top. This gives a direct comparison against BatchTopK (P5) as an alternative—and we can also test combining BatchTopK + Matryoshka (Batch-MSAE) on our 4x4/8x8 ResNet-18 maps.',
+          notesTable: {
+            headers: ['Method (Table 1, 8x M)', 'Sparsity L0 (↑)', 'FVU (↓)', 'Cosine (↑)', 'KL Drift (↓)', 'Dead (↓)'],
+            rows: [
+              ['TopK (k=256)', '0.900', '0.011', '0.994', '2.71', '296'],
+              ['BatchTopK (k=256)', '0.882', '0.010', '0.995', '2.42', '919'],
+              ['Matryoshka (RW)', '0.829', '0.007', '0.997', '3.13', '4'],
+              ['Matryoshka (UW)', '0.748', '0.002', '0.999', '0.35', '22']
+            ]
+          },
         title: 'Interpreting CLIP with Hierarchical Sparse Autoencoders (Matryoshka SAE)', meta: 'Zaigrajew et al., ICML 2025',
         context: 'Vision encoders (CLIP and SigLIP) evaluated on image concept extraction and Pareto frontiers.',
         whyUs: 'Directly answers our core pixel/part-wise vs. whole-object-wise question AND provides high-value comparison-table metrics: nested dictionary prefixes separate coarse whole objects ("drawer") from fine local parts ("handle", "edge") inside one SAE.',
