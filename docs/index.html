@@ -324,7 +324,7 @@
             <span class="text-[9px] opacity-70">&#9662;</span>
           </button>
           <div id="menu-research" class="nav-menu hidden absolute left-0 top-full mt-3 min-w-[205px] bg-shio-ivory border border-shio-charcoal/25 shadow-lg z-50 py-1">
-            <button onclick="navigate('papers')" id="tab-papers" class="nav-item">Papers (P1-P11)</button>
+            <button onclick="navigate('papers')" id="tab-papers" class="nav-item">Papers (P1-P10)</button>
             <button onclick="navigate('plan')" id="tab-plan" class="nav-item">Experiment Plan</button>
           </div>
         </div>
@@ -405,7 +405,7 @@
                   Enter Tensor Studio
                 </button>
                 <button onclick="navigate('papers')" class="px-5 py-2.5 bg-shio-ivory/95 text-shio-charcoal font-sans text-xs font-semibold uppercase tracking-[0.1em] hover:bg-shio-seaglass transition-colors">
-                  Core Papers (P1-P11)
+                  Core Papers (P1-P10)
                 </button>
                 <a href="heatmap_explained.html" class="px-4 py-2.5 border border-shio-ivory/50 text-shio-ivory font-sans text-xs font-medium uppercase tracking-[0.1em] hover:border-shio-vermillion hover:text-shio-seaglass transition-colors">
                   Heatmap Guide
@@ -877,7 +877,7 @@
             HoreKa2 Unavailable Until December 04, 2026
           </h3>
           <p class="text-shio-charcoal/80 leading-relaxed max-w-3xl">
-            All GPU-heavy tasks (single-task policy training, RoboCasa rollouts, per-camera activation dumping, and SAE training) are scheduled on or after <strong>Dec 04, 2026</strong>. From Nov 27 to Dec 03, work focuses strictly on CPU-local and literature tasks: completing the P1-P11 comparison matrix, hook/SAE unit tests on synthetic tensors, and SLURM job scripts.
+            All GPU-heavy tasks (single-task policy training, RoboCasa rollouts, per-camera activation dumping, and SAE training) are scheduled on or after <strong>Dec 04, 2026</strong>. From Nov 27 to Dec 03, work focuses strictly on CPU-local and literature tasks: completing the P1-P10 comparison matrix, hook/SAE unit tests on synthetic tensors, and SLURM job scripts.
           </p>
         </div>
         <div class="font-mono text-[11px] px-3.5 py-2 bg-shio-indigo text-shio-ivory flex-shrink-0 text-center">
@@ -937,7 +937,7 @@
               <span class="px-2 py-0.5 bg-shio-seaglass/60 text-shio-charcoal font-bold">Completed</span>
             </div>
             <h4 class="font-editorial font-medium text-lg text-shio-charcoal mt-1">Upstream Codebase Sync, Literature Expansion &amp; Top-11 Deep Reading</h4>
-            <p class="text-shio-charcoal/80 mt-1 leading-relaxed">Synced <code>SIR_Model/</code> to upstream (<code>49321d0</code>), corrected <code>layer4</code> to 4x4x512, completed Nov 26 supervisor sync, expanded literature to vision/CNN SAEs, filtered to top 11 core papers (P1-P11), and read/synthesized pixel/part-wise vs. whole-object-wise detection methods.</p>
+            <p class="text-shio-charcoal/80 mt-1 leading-relaxed">Synced <code>SIR_Model/</code> to upstream (<code>49321d0</code>), corrected <code>layer4</code> to 4x4x512, completed Nov 26 supervisor sync, expanded literature to vision/CNN SAEs, filtered to top 11 core papers (P1-P10), and read/synthesized pixel/part-wise vs. whole-object-wise detection methods.</p>
           </div>
 
           <div class="relative p-5 bg-shio-ivory border-2 border-shio-vermillion">
@@ -950,7 +950,7 @@
             <div class="grid md:grid-cols-2 gap-3 mt-3">
               <div class="p-3 bg-shio-sand/65 border border-shio-charcoal/15 space-y-1">
                 <div class="font-mono text-[10px] font-bold uppercase text-shio-charcoal">Phase 3A | Nov 28 to Dec 03 (Offline / CPU)</div>
-                <p class="text-shio-charcoal/80 leading-relaxed">Build complete P1-P11 Seminar comparison matrix, finish appendix reading, fix hook/recorder bugs on dummy <code>[B,512,4,4]</code> tensors, prototype SAE modules locally, and prepare HoreKa2 SLURM scripts.</p>
+                <p class="text-shio-charcoal/80 leading-relaxed">Build complete P1-P10 Seminar comparison matrix, finish appendix reading, fix hook/recorder bugs on dummy <code>[B,512,4,4]</code> tensors, prototype SAE modules locally, and prepare HoreKa2 SLURM scripts.</p>
               </div>
               <div class="p-3 bg-shio-indigo/5 border border-shio-indigo/30 space-y-1">
                 <div class="font-mono text-[10px] font-bold uppercase text-shio-indigo">Phase 3B | Dec 04 to Dec 11 (HoreKa2 GPU)</div>
@@ -1126,7 +1126,7 @@
             <div class="font-mono text-[10px] uppercase tracking-wider text-shio-indigo font-semibold">2 | Decompose</div>
             <div class="font-semibold text-shio-charcoal mt-1">Spatial SAE</div>
             <div class="text-shio-charcoal/70 mt-1">TopK, BatchTopK, JumpReLU, MSAE, USAE</div>
-            <div class="mt-2 flex flex-wrap gap-1"><span class="paper-chip" data-target="p-gao">P3</span><span class="paper-chip" data-target="p-batchtopk">P5</span><span class="paper-chip" data-target="p-jumprelu">P6</span><span class="paper-chip" data-target="p-conceptsae">P7</span><span class="paper-chip" data-target="p-aircraft">P8</span><span class="paper-chip" data-target="p-cones">P9</span><span class="paper-chip" data-target="p-msae">P10</span><span class="paper-chip" data-target="p-usae">P11</span></div>
+            <div class="mt-2 flex flex-wrap gap-1"><span class="paper-chip" data-target="p-gao">P3</span><span class="paper-chip" data-target="p-batchtopk">P5</span><span class="paper-chip" data-target="p-conceptsae">P6</span><span class="paper-chip" data-target="p-aircraft">P7</span><span class="paper-chip" data-target="p-cones">P8</span><span class="paper-chip" data-target="p-msae">P9</span><span class="paper-chip" data-target="p-usae">P10</span></div>
           </div>
           <div class="p-3 bg-shio-sand/65 border border-shio-charcoal/15">
             <div class="font-mono text-[10px] uppercase tracking-wider text-shio-indigo font-semibold">3 | Splice</div>
@@ -1138,13 +1138,13 @@
             <div class="font-mono text-[10px] uppercase tracking-wider text-shio-indigo font-semibold">4 | Granularity</div>
             <div class="font-semibold text-shio-charcoal mt-1">Pixel vs. Object</div>
             <div class="text-shio-charcoal/70 mt-1">Parts vs. objects, multi-view align</div>
-            <div class="mt-2 flex flex-wrap gap-1"><span class="paper-chip" data-target="p-event">P1</span><span class="paper-chip" data-target="p-conceptsae">P7</span><span class="paper-chip" data-target="p-cones">P9</span><span class="paper-chip" data-target="p-msae">P10</span><span class="paper-chip" data-target="p-usae">P11</span></div>
+            <div class="mt-2 flex flex-wrap gap-1"><span class="paper-chip" data-target="p-event">P1</span><span class="paper-chip" data-target="p-conceptsae">P6</span><span class="paper-chip" data-target="p-cones">P8</span><span class="paper-chip" data-target="p-msae">P9</span><span class="paper-chip" data-target="p-usae">P10</span></div>
           </div>
           <div class="p-3 bg-shio-sand/65 border border-shio-charcoal/15">
             <div class="font-mono text-[10px] uppercase tracking-wider text-shio-vermillion font-semibold">5 | Causality</div>
             <div class="font-semibold text-shio-charcoal mt-1">Ablate vs. Random</div>
             <div class="text-shio-charcoal/70 mt-1">Set ablations &amp; random controls</div>
-            <div class="mt-2 flex flex-wrap gap-1"><span class="paper-chip" data-target="p-notall">P2</span><span class="paper-chip" data-target="p-marks">P4</span><span class="paper-chip" data-target="p-aircraft">P8</span></div>
+            <div class="mt-2 flex flex-wrap gap-1"><span class="paper-chip" data-target="p-notall">P2</span><span class="paper-chip" data-target="p-marks">P4</span><span class="paper-chip" data-target="p-aircraft">P7</span></div>
           </div>
           <div class="p-3 bg-shio-vermillion/10 border border-shio-vermillion/30">
             <div class="font-mono text-[10px] uppercase tracking-wider text-shio-vermillion font-semibold">6 | Compare</div>
@@ -1153,7 +1153,7 @@
             <div class="mt-2 flex flex-wrap gap-1"><span class="paper-chip" data-target="p-base">SIR</span><span class="paper-chip" data-target="p-base">ILSE</span></div>
           </div>
         </div>
-        <p class="text-shio-charcoal/80 leading-relaxed"><strong class="text-shio-charcoal">Our research gap:</strong> robot-policy SAE papers (P1, P2) study transformer VLAs; spatial CNN and vision SAE papers (P7, P8, P9, P10, P11) study single-image classification or pooled embeddings; LLM SAE papers (P3, P4, P5, P6) assume discrete text tokens. Nobody has used spatial SAEs on a RoboCasa ResNet-18 backbone to test whether visuomotor policies perceive scenes pixel/part-wise vs. whole-object-wise.</p>
+        <p class="text-shio-charcoal/80 leading-relaxed"><strong class="text-shio-charcoal">Our research gap:</strong> robot-policy SAE papers (P1, P2) study transformer VLAs; spatial CNN and vision SAE papers (P6, P7, P8, P9, P10) study single-image classification or pooled embeddings; LLM SAE papers (P3, P4, P5) assume discrete text tokens. Nobody has used spatial SAEs on a RoboCasa ResNet-18 backbone to test whether visuomotor policies perceive scenes pixel/part-wise vs. whole-object-wise.</p>
       </div>
 
       <!-- Base Papers -->
@@ -1222,7 +1222,7 @@
         <div>
           <div class="font-mono text-[10px] uppercase tracking-wider text-shio-vermillion">Report | Draft, Dec 2026</div>
           <div class="font-semibold text-sm text-shio-charcoal mt-0.5">Remove the Oven, Break the Robot? Testing Object Explanations of Robot Policies with Sparse Autoencoders</div>
-          <p class="text-shio-charcoal/70 mt-1 leading-relaxed">7 pages. Surveys SIR, ILSE and the 11 core papers (P1-P11), compares them in one table, and ends with the Praktikum blueprint.</p>
+          <p class="text-shio-charcoal/70 mt-1 leading-relaxed">7 pages. Surveys SIR, ILSE and the 11 core papers (P1-P10), compares them in one table, and ends with the Praktikum blueprint.</p>
         </div>
         <a href="viewer.html?file=seminar_report.pdf&amp;title=Seminar%20Report%20(Draft)" target="_blank" rel="noopener" class="flex-shrink-0 px-4 py-2 bg-shio-charcoal text-shio-ivory font-semibold text-xs uppercase tracking-wider hover:bg-shio-vermillion transition inline-flex items-center gap-1.5">
           <span>Open PDF</span>
@@ -1244,7 +1244,7 @@
           <div class="font-display text-3xl text-shio-indigo w-12 text-center border-r border-shio-charcoal/15 pr-3">11</div>
           <div>
             <div class="font-mono text-[10px] uppercase tracking-wider text-shio-charcoal/60">Literature Scope</div>
-            <div class="font-semibold text-shio-charcoal mt-0.5">11 Core Papers + SIR &amp; ILSE</div>
+            <div class="font-semibold text-shio-charcoal mt-0.5">10 Core Papers + SIR &amp; ILSE</div>
             <div class="text-[11px] text-shio-charcoal/70">Theory, survey &amp; blueprint only</div>
           </div>
         </div>
@@ -1271,15 +1271,15 @@
               <span class="px-2 py-0.5 bg-shio-indigo text-shio-ivory font-bold">Done</span>
             </div>
             <div class="font-editorial font-medium text-base text-shio-charcoal">1. Expansion &amp; Top-11 Reading</div>
-            <p class="text-shio-charcoal/80 leading-relaxed">Expanded literature, filtered to top 11 core papers (P1-P11), read and understood pixel/part vs. whole-object vision SAEs.</p>
+            <p class="text-shio-charcoal/80 leading-relaxed">Expanded literature, filtered to top 11 core papers (P1-P10), read and understood pixel/part vs. whole-object vision SAEs.</p>
           </div>
           <div class="p-4 bg-shio-ivory border-2 border-shio-vermillion space-y-1.5">
             <div class="flex items-center justify-between font-mono text-[10px]">
               <span class="font-bold text-shio-vermillion uppercase">Nov 28 - Dec 03</span>
               <span class="px-2 py-0.5 bg-shio-vermillion text-shio-ivory font-bold">Active (No GPU)</span>
             </div>
-            <div class="font-editorial font-medium text-base text-shio-charcoal">2. P1-P11 Comparison Matrix</div>
-            <p class="text-shio-charcoal/80 leading-relaxed">Complete full P1-P11 matrix (architecture, tap, SAE variant, granularity, grounding, D-R-C) during HoreKa2 downtime.</p>
+            <div class="font-editorial font-medium text-base text-shio-charcoal">2. P1-P10 Comparison Matrix</div>
+            <p class="text-shio-charcoal/80 leading-relaxed">Complete full P1-P10 matrix (architecture, tap, SAE variant, granularity, grounding, D-R-C) during HoreKa2 downtime.</p>
           </div>
           <div class="p-4 bg-shio-sand/55 border border-shio-charcoal/15 space-y-1.5">
             <div class="flex items-center justify-between font-mono text-[10px]">
@@ -1346,7 +1346,7 @@
           <div class="p-4 bg-shio-sand/55 border border-shio-charcoal/15 space-y-1.5">
             <div class="font-mono text-[10px] font-bold text-shio-indigo">SECTION 05</div>
             <h4 class="font-editorial font-medium text-base text-shio-charcoal">SAEs in Robot Policies &amp; Matrix</h4>
-            <p class="text-shio-charcoal/80 leading-relaxed">Event-grounded SAEs (P1), coordinate-bound motor programs &amp; pooling collapse (P2), plus full P1-P11 comparison table contrasting domain, tap point, SAE variant, grounding, and closed-loop tests.</p>
+            <p class="text-shio-charcoal/80 leading-relaxed">Event-grounded SAEs (P1), coordinate-bound motor programs &amp; pooling collapse (P2), plus full P1-P10 comparison table contrasting domain, tap point, SAE variant, grounding, and closed-loop tests.</p>
           </div>
           <div class="p-4 bg-shio-sand/55 border border-shio-charcoal/15 space-y-1.5">
             <div class="font-mono text-[10px] font-bold text-shio-indigo">SECTIONS 06 - 07</div>
@@ -1366,7 +1366,7 @@
           <div class="p-3 bg-shio-sand/55 border border-shio-charcoal/15"><span class="font-mono text-[10px] font-bold text-shio-vermillion">01 | 3m</span><div class="font-semibold text-shio-charcoal mt-0.5">Motivation: Which objects did the robot use?</div></div>
           <div class="p-3 bg-shio-sand/55 border border-shio-charcoal/15"><span class="font-mono text-[10px] font-bold text-shio-vermillion">02 | 3m</span><div class="font-semibold text-shio-charcoal mt-0.5">Explicit route: SIR's kept set &amp; ILSE D-R-C</div></div>
           <div class="p-3 bg-shio-sand/55 border border-shio-charcoal/15"><span class="font-mono text-[10px] font-bold text-shio-vermillion">03 | 4m</span><div class="font-semibold text-shio-charcoal mt-0.5">Implicit route: Superposition &amp; spatial SAEs</div></div>
-          <div class="p-3 bg-shio-sand/55 border border-shio-charcoal/15"><span class="font-mono text-[10px] font-bold text-shio-indigo">04 | 4m</span><div class="font-semibold text-shio-charcoal mt-0.5">Literature comparison table (P1-P11)</div></div>
+          <div class="p-3 bg-shio-sand/55 border border-shio-charcoal/15"><span class="font-mono text-[10px] font-bold text-shio-indigo">04 | 4m</span><div class="font-semibold text-shio-charcoal mt-0.5">Literature comparison table (P1-P10)</div></div>
           <div class="p-3 bg-shio-sand/55 border border-shio-charcoal/15"><span class="font-mono text-[10px] font-bold text-shio-indigo">05 | 3m</span><div class="font-semibold text-shio-charcoal mt-0.5">3 pitfalls: Dark matter, granularity, pooling</div></div>
           <div class="p-3 bg-shio-sand/55 border border-shio-charcoal/15"><span class="font-mono text-[10px] font-bold text-shio-indigo">06 | 3m</span><div class="font-semibold text-shio-charcoal mt-0.5">Blueprint &amp; open questions for Praktikum</div></div>
         </div>
@@ -1505,7 +1505,7 @@
           <div class="p-4 bg-shio-sand/55 border border-shio-charcoal/15 space-y-1">
             <div class="font-mono text-[10px] font-bold text-shio-indigo">SECTION 02</div>
             <h4 class="font-editorial font-medium text-base text-shio-charcoal">Background &amp; Setup Summary</h4>
-            <p class="text-shio-charcoal/80 leading-relaxed">Concise pointer to SIR/ILSE (D-C, R-C, C-C) and our core SAE methods (P1-P11), avoiding overlap with the Seminar report.</p>
+            <p class="text-shio-charcoal/80 leading-relaxed">Concise pointer to SIR/ILSE (D-C, R-C, C-C) and our core SAE methods (P1-P10), avoiding overlap with the Seminar report.</p>
           </div>
           <div class="p-4 bg-shio-sand/55 border border-shio-charcoal/15 space-y-1">
             <div class="font-mono text-[10px] font-bold text-shio-indigo">SECTION 03</div>
@@ -1562,7 +1562,7 @@
         <div class="space-y-0.5">
           <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-shio-vermillion">Active Cluster Notice | 2026-11-27 to 2026-12-03</div>
           <div class="text-shio-charcoal">
-            <strong>HoreKa2 is unavailable until Dec 04, 2026.</strong> All pre-Dec 04 sessions focus on literature synthesis (P1-P11 matrix), local hook dry-runs, and SLURM prep. GPU rollouts start Dec 04.
+            <strong>HoreKa2 is unavailable until Dec 04, 2026.</strong> All pre-Dec 04 sessions focus on literature synthesis (P1-P10 matrix), local hook dry-runs, and SLURM prep. GPU rollouts start Dec 04.
           </div>
         </div>
         <span class="font-mono text-[10px] px-2.5 py-1 bg-shio-vermillion/15 text-shio-vermillion font-bold uppercase">Offline until Dec 04</span>
@@ -1634,6 +1634,26 @@
   <!-- ============================================================ -->
   <!-- SHARED FAST PDF VIEWER MODAL -->
   <!-- ============================================================ -->
+  <!-- SHIO Editorial Reading Notes Modal (A / L Indicator Popup) -->
+  <div id="notesModal" class="hidden fixed inset-0 z-[105] flex items-center justify-center p-4 bg-shio-indigo/75 backdrop-blur-sm" onclick="if(event.target===this) closeNotesModal()">
+    <div class="w-full max-w-2xl bg-shio-ivory border border-shio-charcoal/30 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-shio-charcoal/20 flex items-center justify-between gap-3 bg-shio-sand">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-[10px] font-mono">
+            <span id="notesModalBadge" class="px-2 py-0.5 font-bold bg-shio-indigo text-shio-ivory uppercase tracking-wider"></span>
+            <span id="notesModalDate" class="text-shio-charcoal/75"></span>
+          </div>
+          <h4 id="notesModalTitle" class="font-editorial font-medium text-base text-shio-charcoal truncate mt-1"></h4>
+        </div>
+        <button onclick="closeNotesModal()" class="w-8 h-8 border border-shio-charcoal/25 bg-shio-ivory hover:bg-shio-vermillion hover:text-shio-ivory hover:border-shio-vermillion text-shio-charcoal flex items-center justify-center font-bold text-sm transition-colors" title="Close (Esc)">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs bg-shio-ivory">
+        <p id="notesModalSummary" class="text-shio-charcoal leading-relaxed"></p>
+        <div id="notesModalTableWrap" class="overflow-x-auto border border-shio-charcoal/20 bg-shio-sand/40"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="pdfModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-shio-indigo/75 backdrop-blur-sm" onclick="if(event.target===this) closePdfModal()">
     <div class="w-full max-w-5xl h-[88vh] bg-shio-ivory border border-shio-charcoal/40 shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 border-b border-shio-charcoal/20 flex flex-wrap items-center justify-between gap-3 bg-shio-sand">
@@ -1714,7 +1734,7 @@
         method: 'TopK activation (sparsity set directly by k), MSE loss only, AuxK auxiliary loss on dead latents, tied encoder/decoder init, unit-norm decoder columns.',
         finding: 'Dominates ReLU, Gated, and ProLU SAEs on the sparsity/MSE frontier; cuts dead latents from up to 90% down to ~7%. Dense collapse starts when k approaches ~1/3 of input width.',
         take: 'Baseline SAE recipe for layer3 (256-D) and layer4 (512-D); keep k well below 1/3 of channel width.',
-        caveat: 'LLM tokens only; fixed per-cell k wastes capacity on empty RoboCasa background cells (see P5, P6).' },
+        caveat: 'LLM tokens only; fixed per-cell k wastes capacity on empty RoboCasa background cells (see P5).' },
       { id: 'p-marks', n: 'P4', arxiv: '2403.19647', score: 9, cls: 'SAE & Causality', cat: 'sae', addedBy: 'both',
         title: 'Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language Models', meta: 'Marks, Rager, Michaud, Belinkov, Bau, Mueller, 2024 / ICLR 2025',
         context: 'Language models in open-loop classification/completion tasks.',
@@ -1742,15 +1762,7 @@
         finding: 'Better reconstruction at the same average L0 than standard TopK without forcing sparse or empty inputs to activate spurious features.',
         take: 'Preferred upgrade over fixed per-cell TopK for our 4x4 and 8x8 RoboCasa spatial grids.',
         caveat: 'Evaluated on LLMs; global inference threshold must be calibrated across all 16 spatial cells.' },
-      { id: 'p-jumprelu', n: 'P6', arxiv: '2407.14435', score: 9, cls: 'SAE Architecture', cat: 'sae', addedBy: 'allen',
-        title: 'Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders', meta: 'Rajamanoharan et al. (Google DeepMind), 2024',
-        context: 'Gemma-2 LLM residual streams.',
-        whyUs: 'Directly closes ILSE leak class R3 (survivor distortion) inside the SAE: under fixed-k TopK, a loud distractor object in a spatial cell can steal slots and suppress a kept object. JumpReLU gives each latent its own independent firing threshold.',
-        method: 'Replaces ReLU + L1 or TopK with a per-feature learnable threshold theta_j trained via straight-through estimators, optimizing L0 directly.',
-        finding: 'Matches or beats TopK and Gated SAEs on reconstruction fidelity while eliminating L1 shrinkage and fixed-k slot competition.',
-        take: 'Strong candidate when testing strict Removal (R-C), because dropping distractor features does not alter kept-feature thresholds.',
-        caveat: 'Requires tuning the L0 penalty and bandwidth hyperparameter; originally validated on LLMs.' },
-      { id: 'p-conceptsae', n: 'P7', arxiv: '2509.22015', score: 9, cls: 'Vision SAE (ResNet-18, spatial)', cat: 'vision', addedBy: 'luca',
+      { id: 'p-conceptsae', n: 'P6', arxiv: '2509.22015', score: 9, cls: 'Vision SAE (ResNet-18, spatial)', cat: 'vision', addedBy: 'luca',
         title: 'Concept-SAE: A Controllable and Invertible Concept Interface for Sparse Autoencoders', meta: 'Ding, Chen, Zhao, Xu (CUHK), 2025',
         context: 'Image classification on ResNet-18 (CelebA, ImageNet) and ViT-B/32. SAE on the spatial feature maps of several ResNet layers, with concept tokens that predict an existence score and a spatial mask.',
         whyUs: 'The only spatial SAE on our exact backbone that also writes edited features back into the network. Its masks are a finer version of our bounding-box grounding, and it warns that deep ResNet layers are spatially fused, which matters for our 4 x 4 layer4 tap.',
@@ -1758,7 +1770,7 @@
         finding: 'Localization ratio about 1.4 vs. 1.0 for the CEM baseline on ResNet-18 layers 5 / 7 / 9. Deeper layers were excluded because their features are spatially fused and lack clear localization.',
         take: 'Ground latents spatially and validate them by substituting the edited map back into the forward pass; prefer layer3 if layer4 latents do not stay inside object boxes.',
         caveat: 'Supervised concepts and classification only; evidence of corrections is mostly qualitative.' },
-      { id: 'p-aircraft', n: 'P8', arxiv: '2606.15468', score: 8, cls: 'Vision SAE (CNN, spatial)', cat: 'vision', addedBy: 'luca',
+      { id: 'p-aircraft', n: 'P7', arxiv: '2606.15468', score: 8, cls: 'Vision SAE (CNN, spatial)', cat: 'vision', addedBy: 'luca',
         title: 'Analyzing Visual Aircraft Representations with Sparse Autoencoders', meta: 'Sharma, 2026',
         context: 'ConvNeXt-Tiny classifier on FGVC-Aircraft. SAE (768 to 8192, L1) on the 7 x 7 final-stage feature map before global average pooling, one sample per grid cell.',
         whyUs: 'Closest CNN analogue to our pre-GAP spatial tap, with causal tests against random controls in both input space and feature space.',
@@ -1766,7 +1778,7 @@
         finding: 'Blurring the feature region flips 22.0% of predictions vs. 4.5% for random regions. Suppressing a single feature, locally or globally, flipped no prediction.',
         take: 'Ablate latent sets across all cells of an object box, never one latent in one cell, and always report random-feature and random-region controls.',
         caveat: 'Classifier, one layer, eight hand-picked features; coarse 7 x 7 localization.' },
-      { id: 'p-cones', n: 'P9', arxiv: '2512.07355', score: 9, cls: 'Vision SAE (ResNet)', cat: 'vision', addedBy: 'allen',
+      { id: 'p-cones', n: 'P8', arxiv: '2512.07355', score: 9, cls: 'Vision SAE (ResNet)', cat: 'vision', addedBy: 'allen',
           notesAuthor: 'A',
           notesDate: 'Dec 04, 2026',
           notesSummary: 'Validated insight: an SAE will not automatically learn human-level concepts unless you hit the sweet spot of K (active features per vector) and M (total dictionary width). Tested on ResNet-50 (ImageNet & CUB), containment of human concepts peaks at an intermediate K and M rather than at extremes. We must sweep K and M systematically on ResNet-18 instead of guessing one fixed pair.',
@@ -1785,7 +1797,7 @@
         finding: 'Reveals a clear sparsity and dictionary-width sweet spot where emergent ResNet SAE features maximize geometric and semantic alignment with real object concepts.',
         take: 'Use its sparsity/expansion sweet-spot metrics to judge whether ResNet-18 layer3/layer4 latents align with whole objects or fine pixel parts.',
         caveat: 'Evaluated on single-step image classification rather than RoboCasa manipulation frames.' },
-      { id: 'p-msae', n: 'P10', arxiv: '2502.20578', score: 9, cls: 'Vision SAE (Hierarchy)', cat: 'vision', addedBy: 'allen',
+      { id: 'p-msae', n: 'P9', arxiv: '2502.20578', score: 9, cls: 'Vision SAE (Hierarchy)', cat: 'vision', addedBy: 'allen',
         title: 'Interpreting CLIP with Hierarchical Sparse Autoencoders (Matryoshka SAE)', meta: 'Zaigrajew et al., ICML 2025',
         context: 'Vision encoders (CLIP and SigLIP) evaluated on image concept extraction and Pareto frontiers.',
         whyUs: 'Directly answers our core pixel/part-wise vs. whole-object-wise question AND provides high-value comparison-table metrics: nested dictionary prefixes separate coarse whole objects ("drawer") from fine local parts ("handle", "edge") inside one SAE.',
@@ -1793,7 +1805,7 @@
         finding: 'Establishes a stronger sparsity vs. explained-variance Pareto frontier on vision models while organizing concepts hierarchically without activation suppression.',
         take: 'Use MSAE hierarchy and Pareto metrics directly in our Seminar comparison table to contrast flat vs. multi-granularity visual detection.',
         caveat: 'Tested on pooled CLIP/SigLIP embeddings rather than 4x4/8x8 spatial ResNet-18 feature maps.' },
-      { id: 'p-usae', n: 'P11', arxiv: '2502.03714', score: 9, cls: 'Vision SAE (Multi-View)', cat: 'vision', addedBy: 'allen',
+      { id: 'p-usae', n: 'P10', arxiv: '2502.03714', score: 9, cls: 'Vision SAE (Multi-View)', cat: 'vision', addedBy: 'allen',
         title: 'Universal Sparse Autoencoders: Interpretable Cross-Model Concept Alignment', meta: 'Thasarathan et al., ICML 2025',
         context: 'Cross-model vision alignment across CNNs (ResNets) and ViTs on natural image benchmarks.',
         whyUs: 'Directly supports combining and aligning our two independent RoboCasa camera ResNet-18s (left + right views) into a shared concept space, giving concrete alignment metrics to test whether both views detect the same objects or separate pixel cues.',
@@ -1810,44 +1822,44 @@
       if (addedBy === 'allen') return `<span class="px-2 py-0.5 text-[10px] font-mono font-semibold bg-shio-indigo/10 text-shio-indigo border border-shio-indigo/25">Allen</span>`;
       return `<span class="px-2 py-0.5 text-[10px] font-mono font-semibold bg-shio-vermillion/15 text-shio-vermillion border border-shio-vermillion/30">Luca</span>`;
     }
-      function getNotesIndicator(p) {
-        const letter = p.addedBy === 'both' ? 'A/L' : (p.addedBy === 'allen' ? 'A' : 'L');
-        const hasNotes = Boolean(p.notesSummary);
-        const cls = hasNotes
-          ? 'bg-ios-blue text-white border-ios-blue shadow-sm hover:bg-ios-blueHover'
-          : 'bg-black/5 dark:bg-white/10 text-ios-secondary border-ios-border dark:border-ios-darkBorder hover:text-ios-text';
-        const title = hasNotes ? 'View validated reading notes & table' : 'No manual reading notes yet';
-        return `<button onclick="openNotesModal('${p.id}')" title="${title}" class="btn-ios px-2 py-0.5 rounded-full border font-mono text-[10px] font-bold transition ${cls}">${letter}${hasNotes ? ' &middot; Notes' : ''}</button>`;
-      }
+    function getNotesIndicator(p) {
+      const letter = p.addedBy === 'both' ? 'A / L' : (p.addedBy === 'allen' ? 'A' : 'L');
+      const hasNotes = Boolean(p.notesSummary);
+      const cls = hasNotes
+        ? 'bg-shio-vermillion hover:bg-shio-indigo text-shio-ivory border border-shio-vermillion'
+        : 'bg-shio-sand/70 hover:border-shio-vermillion text-shio-charcoal/75 border border-shio-charcoal/25';
+      const title = hasNotes ? 'View validated reading notes & table' : 'No manual reading notes added yet';
+      return `<button onclick="openNotesModal('${p.id}')" title="${title}" class="px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors ${cls}">${letter}${hasNotes ? ' &middot; Notes' : ''}</button>`;
+    }
 
-      function openNotesModal(paperId) {
-        const p = PAPERS.find(x => x.id === paperId);
-        if (!p) return;
-        const letter = p.addedBy === 'both' ? 'A/L' : (p.addedBy === 'allen' ? 'A' : 'L');
-        document.getElementById('notesModalBadge').textContent = `${p.n} · ${letter} Reading Notes`;
-        document.getElementById('notesModalDate').textContent = p.notesDate || 'Pending manual notes';
-        document.getElementById('notesModalTitle').textContent = p.title;
-        document.getElementById('notesModalSummary').textContent = p.notesSummary || 'No manual reading notes added for this paper yet.';
-        const wrap = document.getElementById('notesModalTableWrap');
-        if (p.notesTable && p.notesTable.rows && p.notesTable.rows.length) {
-          const ths = p.notesTable.headers.map(h => `<th class="px-3 py-2 text-left font-mono text-[10px] uppercase tracking-wider text-ios-secondary">${h}</th>`).join('');
-          const trs = p.notesTable.rows.map(r => `<tr class="border-t border-ios-border dark:border-ios-darkBorder">${r.map((c, idx) => `<td class="px-3 py-2 ${idx === 0 ? 'font-semibold text-ios-text dark:text-ios-darkText' : 'text-ios-secondary'}">${c}</td>`).join('')}</tr>`).join('');
-          wrap.innerHTML = `<table class="w-full text-[11px]"><thead class="bg-black/5 dark:bg-white/5"><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
-          wrap.classList.remove('hidden');
-        } else {
-          wrap.innerHTML = '';
-          wrap.classList.add('hidden');
-        }
-        document.getElementById('notesModal').classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+    function openNotesModal(paperId) {
+      const p = PAPERS.find(x => x.id === paperId);
+      if (!p) return;
+      const letter = p.addedBy === 'both' ? 'A / L' : (p.addedBy === 'allen' ? 'A' : 'L');
+      document.getElementById('notesModalBadge').textContent = `${p.n} · ${letter} Reading Notes`;
+      document.getElementById('notesModalDate').textContent = p.notesDate || 'Pending manual notes';
+      document.getElementById('notesModalTitle').textContent = p.title;
+      document.getElementById('notesModalSummary').textContent = p.notesSummary || 'No manual reading notes added for this paper yet.';
+      const wrap = document.getElementById('notesModalTableWrap');
+      if (p.notesTable && p.notesTable.rows && p.notesTable.rows.length) {
+        const ths = p.notesTable.headers.map(h => `<th class="px-3 py-2 text-left font-mono text-[10px] uppercase tracking-wider text-shio-charcoal/80">${h}</th>`).join('');
+        const trs = p.notesTable.rows.map(r => `<tr class="border-t border-shio-charcoal/15">${r.map((c, idx) => `<td class="px-3 py-2 ${idx === 0 ? 'font-semibold text-shio-charcoal' : 'text-shio-charcoal/80'}">${c}</td>`).join('')}</tr>`).join('');
+        wrap.innerHTML = `<table class="w-full text-[11px]"><thead class="bg-shio-sand"><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.innerHTML = '';
+        wrap.classList.add('hidden');
       }
+      document.getElementById('notesModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
 
-      function closeNotesModal() {
-        const modal = document.getElementById('notesModal');
-        if (!modal) return;
-        modal.classList.add('hidden');
-        document.body.style.overflow = '';
-      }
+    function closeNotesModal() {
+      const modal = document.getElementById('notesModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
 
 
     function getScoreBadge(score) {
@@ -1881,8 +1893,9 @@
       document.getElementById('pdfModalScore').className = 'font-mono font-bold text-shio-vermillion';
       document.getElementById('pdfModalTitle').textContent = p.title;
       document.getElementById('pdfModalAbsLink').href = `https://arxiv.org/abs/${p.arxiv}`;
-      document.getElementById('pdfModalOpenLink').href = `https://arxiv.org/pdf/${p.arxiv}`;
-      frame.src = `https://arxiv.org/pdf/${p.arxiv}`;
+      const localPdf = `papers/${p.n}_${p.arxiv}.pdf`;
+      document.getElementById('pdfModalOpenLink').href = localPdf;
+      frame.src = localPdf;
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -1937,7 +1950,6 @@
                 <span class="font-mono text-[10px] font-bold px-2 py-0.5 bg-shio-charcoal text-shio-ivory">${p.n}</span>
                 <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 bg-shio-sand text-shio-charcoal border border-shio-charcoal/15">${p.cls}</span>
                 ${getAuthorChip(p.addedBy)}
-                  ${getNotesIndicator(p)}
               </div>
               <h3 class="font-editorial font-medium text-lg sm:text-xl text-shio-charcoal leading-snug pt-0.5">${p.title}</h3>
               <div class="text-[11px] text-shio-charcoal/70">${p.meta} | <span class="font-mono">arXiv:${p.arxiv}</span></div>
@@ -1976,7 +1988,10 @@
                 arXiv &#8599;
               </a>
             </div>
-            <span class="font-mono text-[10px] text-shio-charcoal/65">arXiv:${p.arxiv}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[10px] text-shio-charcoal/65 hidden sm:inline">arXiv:${p.arxiv}</span>
+              ${getNotesIndicator(p)}
+            </div>
           </div>
         </article>`).join('');
     }
@@ -2011,14 +2026,14 @@
         owner: 'Allen & Luca',
         title: 'Literature Expansion, Top-11 Deep Reading & HoreKa2 Downtime Reschedule',
         file: 'progress/2026-11-27_literature_curation.md',
-        summary: 'Expanded the literature search beyond LLM/VLA papers, filtered down to the top 11 core papers (P1-P11), read and synthesized them around pixel/part-wise vs. whole-object-wise detection, and adjusted Cycle 03 for HoreKa2 downtime until Dec 04.',
+        summary: 'Expanded the literature search beyond LLM/VLA papers, filtered down to the top 11 core papers (P1-P10), read and synthesized them around pixel/part-wise vs. whole-object-wise detection, and adjusted Cycle 03 for HoreKa2 downtime until Dec 04.',
         outcomes: [
           'Expanded vision/CNN SAE coverage and pruned lower-relevance LLM removal papers while keeping all of Luca\'s verified entries (P1, P7, P8).',
-          'Read and understood the top 11 papers (P1-P11), focusing on spatial fusion (P7), CNN set-level controls (P8), Concept Cones (P9), Matryoshka hierarchy (P10), and cross-view Universal SAEs (P11).',
+          'Read and understood the top 11 papers (P1-P10), focusing on spatial fusion (P7), CNN set-level controls (P8), Concept Cones (P9), Matryoshka hierarchy (P10), and cross-view Universal SAEs (P11).',
           'Re-sequenced Roadmap, Seminar, Praktikum, and Experiment Plan so GPU tasks begin Dec 04 (after HoreKa2 maintenance) while Nov 28 to Dec 03 runs offline literature matrix & CPU hook dry-runs.',
           'Adopted ISO date-stamped session logs (progress/YYYY-MM-DD_topic.md) and revamped the research portal with an editorial identity.'
         ],
-        next: 'Nov 28 to Dec 03: Complete P1-P11 comparison matrix and verify activation hooks locally on dummy tensors before HoreKa2 resumes Dec 04.'
+        next: 'Nov 28 to Dec 03: Complete P1-P10 comparison matrix and verify activation hooks locally on dummy tensors before HoreKa2 resumes Dec 04.'
       },
       {
         date: '2026-11-26',
