@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remove the Oven, Break the Robot? Testing Object Explanations with Sparse Autoencoders</title>
+<!--
+  Source of docs/seminar_report.pdf.
+  Rebuild (from the repository root):
+    "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --disable-gpu \
+      --no-pdf-header-footer --print-to-pdf="docs/seminar_report.pdf" "report/seminar/seminar_report.html"
+-->
+<style>
+  @page { size: A4; margin: 22mm 20mm 22mm 20mm; }
+  html { font-size: 10.4pt; }
+  body {
+    font-family: "Cambria", "Georgia", "Times New Roman", serif;
+    line-height: 1.42; color: #111; margin: 0; text-align: justify; hyphens: auto;
+  }
+  h1 { font-size: 17pt; text-align: center; margin: 0 0 6pt; line-height: 1.2; font-weight: 700; }
+  .subtitle { text-align: center; font-size: 11.5pt; font-style: italic; margin-bottom: 10pt; }
+  .authors { text-align: center; font-size: 10.5pt; margin-bottom: 2pt; }
+  .affil { text-align: center; font-size: 9.2pt; color: #333; margin-bottom: 14pt; }
+  .abstract { margin: 0 8mm 14pt; font-size: 9.6pt; }
+  .abstract b { display: block; text-align: center; margin-bottom: 3pt; font-size: 10pt; }
+  h2 { font-size: 12.2pt; margin: 14pt 0 5pt; break-after: avoid; }
+  h3 { font-size: 10.6pt; margin: 10pt 0 3pt; break-after: avoid; font-style: italic; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2.5pt; }
+  .eq { text-align: center; margin: 6pt 0; font-style: italic; }
+  .eq .no { float: right; font-style: normal; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.4pt; margin: 4pt 0 4pt; line-height: 1.3; text-align: left; }
+  th, td { padding: 2.6pt 4pt; vertical-align: top; }
+  thead th { border-top: 1.2pt solid #000; border-bottom: 0.6pt solid #000; }
+  tbody tr:last-child td { border-bottom: 1.2pt solid #000; }
+  .caption { font-size: 8.8pt; margin: 3pt 0 10pt; text-align: left; }
+  .caption b { font-weight: 700; }
+  figure { margin: 6pt 0 8pt; break-inside: avoid; }
+  .keep { break-inside: avoid; }
+  .refs { font-size: 8.8pt; line-height: 1.32; }
+  .refs li { margin-bottom: 3pt; }
+  .mono { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; }
+  .box { border: 0.6pt solid #555; padding: 5pt 8pt; margin: 6pt 0 8pt; font-size: 9.4pt; break-inside: avoid; }
+  sup.cite { font-size: 0.75em; }
+  .draft { text-align: center; font-size: 8.5pt; letter-spacing: 0.08em; color: #666; text-transform: uppercase; margin-bottom: 8pt; }
+</style>
+</head>
+<body>
+
+<div class="draft">Seminar report &middot; draft of December 2026</div>
+<h1>Remove the Oven, Break the Robot?</h1>
+<div class="subtitle">Testing Object Explanations of Robot Policies with Sparse Autoencoders</div>
+<div class="authors">Allen &amp; Luca (Group 4) &nbsp;&middot;&nbsp; Supervisor: Paul Mattes</div>
+<div class="affil">Seminar &ldquo;Explainable Object Sets for Robot Policies&rdquo;, Topic 2, WS 2026/27<br>Intuitive Robots Lab, Karlsruhe Institute of Technology (KIT)</div>
+
+<div class="abstract">
+<b>Abstract</b>
+Object-centric robot policies such as SIR claim to be explainable because they select an explicit set of objects
+(the <i>kept set</i>) inside the model. Recent analysis shows that such in-loop subset explanations rarely earn that
+claim: excluded objects still reach the action through standard operators, and no tested design satisfies
+Discovery, Removal and Consequence at once. This report surveys a complementary route: instead of imposing a
+selection bottleneck, we ask whether an untouched end-to-end image policy forms an <i>implicit</i> object set that a
+sparse autoencoder (SAE) can read out. We review eleven papers in four families (SAE architectures, SAE causality,
+spatial vision SAEs, and SAEs inside robot policies) and contrast each against our concrete setting: a ResNet-18
+image encoder per camera feeding a diffusion action head on RoboCasa, with 128&times;128 inputs and a 4&times;4&times;512
+feature map before global pooling. Three cross-cutting lessons emerge. First, low reconstruction error does not
+imply that the policy still works once the SAE is spliced in. Second, ablating a single feature almost never
+changes behavior; removal has to target latent <i>sets</i> and be compared with matched random controls. Third,
+deep CNN layers fuse space, so whether layer-4 latents stay inside object masks is an empirical question that
+decides between pixel-, part- and object-level readings. We close with a protocol for testing the latent kept set
+against the three conditions and against SIR's explicit kept set.
+</div>
+
+<h2>1&nbsp;&nbsp;Introduction</h2>
+<p>
+When a robot fails to open a drawer, the first question a developer asks is <i>which parts of the scene the policy
+relied on</i>. For image policies that map pixels directly to actions, the answer is hidden in thousands of
+entangled activations. Object-centric policies offer an attractive alternative: they parse the scene into objects,
+select the relevant ones and act only on those. SIR&nbsp;[1] does this with a scene graph whose nodes are pruned end-to-end
+to a sparse, task-relevant subgraph; the surviving nodes form an explicit <i>kept set</i>, and in RoboCasa this set
+exposed dataset biases such as positional shortcuts. On the 24-task RoboCasa benchmark SIR also outperforms an
+image-only baseline (16.60&nbsp;% vs. 12.93&nbsp;% mean success over 4,800 rollouts per run and three seeds).
+</p>
+<p>
+A kept set, however, is only an explanation if it is earned. The companion ILSE analysis&nbsp;[2] states three
+conditions of increasing strength. <b>Discovery</b> (D-C): the selection must be found by the model rather than
+imposed by an annotation list. <b>Removal</b> (R-C): excluded objects must be absent from the computation.
+<b>Consequence</b> (C-C): the selection must matter beyond a random subset of the same size. It finds that excluded
+objects leak into the action through softmax denominators, normalization statistics and survivor weighting, that
+closing these leaks costs up to 24&nbsp;% relative success on CALVIN, and that no tested design point satisfies all
+three conditions.
+</p>
+<p>
+This motivates the question behind our topic: <i>does a policy without explicit selection form an object set
+internally?</i> If it does, we could read a <i>latent kept set</i> out of an unmodified image policy, test it with the
+same three conditions, and compare it with SIR's explicit set. The natural tool is the sparse autoencoder, which
+decomposes dense activations into a larger dictionary of sparse, more interpretable features. Our setting is
+concrete: SIR's image baseline uses one ResNet-18&nbsp;[16] per camera (left and right agent view) and a multimodal
+diffusion transformer (MDT)&nbsp;[17] as action head, trained on RoboCasa&nbsp;[15]. Because the cameras render at
+128&times;128 rather than 224&times;224, the map before global average pooling (GAP) is 4&times;4&times;512 at
+<span class="mono">layer4</span> (each cell covers a 32&times;32 pixel patch) and 8&times;8&times;256 at
+<span class="mono">layer3</span>.
+</p>
+<p>
+This report is a literature study, not an experimental one. Section&nbsp;2 introduces SAEs and the ILSE conditions.
+Section&nbsp;3 summarizes the explicit route. Sections&nbsp;4 and&nbsp;5 review spatial vision SAEs and SAEs inside robot
+policies, each contrasted against our setting. Section&nbsp;6 synthesizes cross-cutting findings, and Section&nbsp;7 turns
+them into a blueprint for the practical part.
+</p>
+
+<h2>2&nbsp;&nbsp;Foundations</h2>
+<h3>2.1&nbsp;&nbsp;Superposition and sparse autoencoders</h3>
+<p>
+Neural networks represent more features than they have dimensions by storing them in nearly orthogonal
+directions, a phenomenon called superposition&nbsp;[14]. Individual channels are therefore polysemantic: one ResNet
+channel may respond to a drawer edge, a countertop texture and the gripper at once. A sparse autoencoder learns an
+overcomplete dictionary that undoes this. For an activation vector <i>x</i> &isin; &#8477;<sup><i>d</i></sup> (here one
+spatial cell, <i>d</i>&nbsp;=&nbsp;512), it computes
+</p>
+<div class="eq">z = &sigma;(W<sub>enc</sub>(x &minus; b<sub>dec</sub>) + b<sub>enc</sub>),&nbsp;&nbsp;&nbsp;
+x<sub>rec</sub> = W<sub>dec</sub> z + b<sub>dec</sub>,&nbsp;&nbsp;&nbsp; x = x<sub>rec</sub> + &epsilon;<span class="no">(1)</span></div>
+<p>
+with <i>z</i> &isin; &#8477;<sup><i>M</i></sup>, <i>M</i>&nbsp;&gg;&nbsp;<i>d</i> (e.g. <i>M</i>&nbsp;=&nbsp;4096, an
+8&times; expansion), a sparsifying nonlinearity &sigma;, and an error term &epsilon;. Each decoder column is a feature
+direction; the hope is that features are monosemantic, i.e. that one fires for &ldquo;drawer handle&rdquo; and nothing
+else.
+</p>
+<p>
+<b>Sparsity mechanisms.</b> Early SAEs used a ReLU with an L1 penalty, which shrinks activations and needs
+careful tuning. Gao et al.&nbsp;[3] replace it with <b>TopK</b>: only the <i>k</i> largest pre-activations survive, so
+sparsity is set directly. Combined with an auxiliary loss on dead latents (AuxK), tied initialization and
+unit-norm decoder columns, TopK dominates ReLU, Gated and ProLU SAEs on the sparsity/MSE frontier and reduces dead
+latents from up to 90&nbsp;% to about 7&nbsp;%; the authors also observe dense collapse once <i>k</i> approaches a third of
+the input width. A fixed <i>k</i> per input is a poor fit for spatial grids: an empty wall cell is forced to fire as
+many latents as a cluttered cell around the drawer handle. <b>BatchTopK</b>&nbsp;[4] relaxes this by selecting the top
+<i>B&middot;k</i> activations across a whole batch during training and using a calibrated global threshold at
+inference, so the number of active latents varies per input at the same average L0. <b>JumpReLU</b>&nbsp;[5] goes one
+step further and learns an independent threshold &theta;<sub><i>j</i></sub> per feature with straight-through
+estimators, optimizing L0 directly. It matches or beats TopK and Gated SAEs in fidelity and removes the competition
+for slots that fixed-<i>k</i> schemes create.
+</p>
+<p>
+That last point matters for us in a way the LLM papers do not discuss. Under TopK, a loud distractor in one cell can
+take a slot that a task object would otherwise have had, so removing the distractor changes which kept features
+fire. This is the SAE analogue of what ILSE calls <i>survivor distortion</i>. Per-feature thresholds avoid it by
+construction.
+</p>
+
+<h3>2.2&nbsp;&nbsp;From features to causal claims</h3>
+<p>
+Marks et al.&nbsp;[6] show how SAE features become causal units. They keep the error term &epsilon; of Eq.&nbsp;(1)
+inside the computation graph, so that splicing the SAE into the model is exact, and estimate each feature's effect
+on a downstream quantity with attribution patching and integrated gradients. About 100 sparse features explain
+behavior that needs roughly 1,500 polysemantic neurons, and ablating the discovered features removes the behavior
+while random ablations do not. Two choices carry over directly: the comparison of zero versus mean ablation, and the
+use of gradient-based attribution to pre-rank candidates before expensive interventions. For us, the interventions are
+closed-loop rollouts, which cost minutes each, so pre-ranking is not optional.
+</p>
+
+<h3>2.3&nbsp;&nbsp;The ILSE conditions</h3>
+<p>
+ILSE&nbsp;[2] writes the effect of the selection as a residual: the policy's output on all objects with the selection
+mask, minus its output on a constructed input that contains only the kept objects. Three leak classes make this
+residual nonzero. A <i>value-dependent</i> leak changes it when excluded features change; a <i>presence-only</i> leak
+makes it nonzero but constant; <i>survivor distortion</i> arises when retained objects are weighted by scores computed
+from all objects. A design satisfies Removal if (R1) selection happens before any computation that mixes objects,
+(R2) every downstream reduction runs over the kept set only, and (R3) retained objects are weighted independently of
+the excluded ones; (R4) adds that a hard selector needs a straight-through estimator to stay trainable. Because
+perturbing excluded objects only detects value-dependent leaks, Removal is tested against the constructed input
+directly. Consequence compares policies retrained on the kept set and on a random set of the same size.
+</p>
+<div class="box">
+<b>Translating the conditions to an implicit kept set.</b> For an SAE readout the conditions change meaning.
+<i>Discovery</i> holds by construction, since the image policy never sees an annotation list; the open question
+becomes whether the emergent features align with task-relevant objects above chance. <i>Removal</i> becomes: if we
+zero the features grounded to excluded objects and write the edit back into the network, does the action stay
+invariant? <i>Consequence</i> becomes: does ablating the latent kept set hurt success more than ablating a matched
+random set of live features?
+</div>
+
+<h2>3&nbsp;&nbsp;The explicit route: SIR and its limits</h2>
+<p>
+SIR&nbsp;[1] builds a scene graph per frame, where each node carries a cropped image feature and bounding-box
+coordinates. A language-conditioned transformer decoder scores the nodes, a top-<i>k</i> selector keeps a per-task
+budget of them, and a two-layer GATv2 network with mean pooling passes the result to the MDT action head. In the
+version evaluated on RoboCasa, selection is supervised by a concept-bottleneck loss against a hand-written table of
+relevant nodes per task. The kept sets are readable, and they revealed that policies sometimes rely on static fixtures
+or on object positions rather than on the object being manipulated.
+</p>
+<p>
+ILSE&nbsp;[2] tests whether these kept sets are explanations in the strong sense. Its answer is mixed. The labeled SIR
+selector beats a random selection at the same count, so the selection matters (C-C), but the choice is imposed by
+annotations, so D-C fails. On SIR's original path, reductions such as softmax denominators and normalization
+statistics still run over all objects, so excluded objects reach the action (R-C fails). Closing every leak lowers
+success on CALVIN from 2.12 to 1.62 completed tasks; reversing only R2 recovers 0.44 of that 0.51 drop, so most of the
+leaky policy's advantage runs through reductions over excluded objects even though the leak per frame is small. A
+label-free selector that meets Discovery and Removal falls below random selection on average. In short, every design
+point pays for one condition with another.
+</p>
+<p>
+This trade-off is the reason to look at the implicit route. An SAE readout leaves the policy untouched: it costs no
+success, needs no annotations, and imposes no selection. What it gives up is the guarantee that the readout is what
+the policy actually uses. The literature below is about how to earn that guarantee back.
+</p>
+
+<h2>4&nbsp;&nbsp;Spatial SAEs on vision models</h2>
+<p>
+Our question is spatial: we want to know <i>where</i> a feature fires and whether that region coincides with an
+object. Most vision SAE work, however, trains on pooled embeddings or on ViT tokens. We review the five papers closest
+to a spatial CNN setting.
+</p>
+<p>
+<b>Concept-SAE&nbsp;[7]</b> is the only paper we found that trains SAEs on the spatial feature maps of a ResNet-18 and
+writes edited features back into the network. It is a hybrid: supervised concept tokens predict an existence score and a
+spatial mask (labels come from a vision-language model and a segmentation model), while free L1 tokens absorb the rest.
+Edited concept scores are re-aggregated and substituted for the original feature map. It reports a localization ratio of
+about 1.4 against 1.0 for a concept-embedding baseline at intermediate ResNet-18 layers, and it explicitly excludes the
+deepest layers because their features are <i>spatially fused</i> and lack clear localization. This is a direct warning
+for our 4&times;4 <span class="mono">layer4</span> tap. On the other hand, RoboCasa gives us what Concept-SAE needs a
+VLM for: exact per-object, per-camera masks from the simulator.
+</p>
+<p>
+<b>Sharma&nbsp;[8]</b> trains an L1 SAE (768&rarr;8192) on the 7&times;7 pre-GAP map of a ConvNeXt-Tiny classifier, one
+sample per grid cell, which is structurally the closest analogue to our tap. Its causal tests are instructive.
+Blurring the input region under a feature's top-activating cell flips 22.0&nbsp;% of predictions against 4.5&nbsp;% for
+random regions. Suppressing a single feature, however, flipped <i>no</i> prediction, whether at one location or at all
+49. Input-space and feature-space interventions thus disagree, and single features are too small a unit.
+</p>
+<p>
+<b>Concept cones&nbsp;[9]</b> models supervised concept bottlenecks and unsupervised SAEs alike as non-negative linear
+cones and measures how well SAE cones contain human-defined concepts. It benchmarks TopK, BatchTopK and JumpReLU on
+ResNet-50, ViT and DINOv2 and finds a sweet spot in sparsity and dictionary width where SAE features align best with
+real concepts. This gives us a quantitative way to choose <i>k</i> and <i>M</i> instead of guessing, and a containment
+metric for the whole-object versus part question.
+</p>
+<p>
+<b>Matryoshka SAEs&nbsp;[10]</b> train nested dictionary prefixes jointly, so early latents must reconstruct coarse
+structure on their own while later latents add detail. On CLIP and SigLIP this yields a better sparsity/explained-variance
+frontier and a hierarchical organization of concepts. For our granularity question this is attractive: a prefix latent
+for &ldquo;drawer&rdquo; and a later latent for &ldquo;handle&rdquo; would be a direct, measurable answer. The caveat is that
+results are on pooled embeddings, not spatial maps.
+</p>
+<p>
+<b>Universal SAEs&nbsp;[11]</b> train one dictionary that encodes activations of one model and decodes those of another,
+recovering shared textures and object parts across CNNs and ViTs. Our policy has two independent ResNet-18s, one per
+camera. A universal SAE across the two views would tell us whether both encoders detect the same objects. Camera pose
+randomization in RoboCasa may weaken spatial correspondence, so per-camera SAEs remain the baseline.
+</p>
+
+<h2>5&nbsp;&nbsp;SAEs inside robot policies</h2>
+<p>
+Two recent papers apply SAEs to robot policies. Both study transformer vision-language-action models (VLAs), not CNN
+encoders, but their failure cases transfer almost one to one.
+</p>
+<p>
+<b>Event-grounded SAEs&nbsp;[12]</b> train BatchTopK SAEs (<i>k</i>&nbsp;=&nbsp;64, with AuxK) on the residual streams of
+OpenVLA and &pi;<sub>0.5</sub>, ground features to kinematic motion events, and edit them in closed loop while preserving the
+residual. The central finding is sobering: splicing the SAE reconstruction into OpenVLA dropped success to near
+0&nbsp;% at several layers <i>despite good MSE</i>. Where splicing works, removing event-aligned features lowers success
+more than removing random live latents. The lesson is to measure spliced fidelity in closed loop before any ablation, and
+to always run a random-alive-latent baseline.
+</p>
+<p>
+<b>Not all features are created equal&nbsp;[13]</b> trains over 520 TopK SAEs on per-token residual streams of six VLAs
+(LIBERO, MetaWorld, ALOHA) to ask whether they encode task concepts or coordinate-bound motor programs. Its features are
+manipulation concepts, not objects, so its relevance to us is methodological. Two results matter. A mean-pooled SAE cut
+&pi;<sub>0.5</sub> success from 89.9&nbsp;% to 3.3&nbsp;%, which supports tapping the map <i>before</i> GAP. And single-feature
+ablation had no effect on 28&ndash;92&nbsp;% of concept/task pairs, which, together with&nbsp;[8], says that Removal must
+ablate sets of latents. Edits are written back as residual deltas <i>h</i> + W<sub>dec</sub>(<i>z</i><sub>new</sub> &minus;
+<i>z</i>), which keeps the error term and changes only what was edited.
+</p>
+
+<div class="keep">
+<table>
+<thead><tr>
+<th style="width:9%">Paper</th><th style="width:19%">Model &amp; domain</th><th style="width:13%">Tap</th>
+<th style="width:13%">SAE</th><th style="width:16%">Grounding</th><th style="width:30%">Causal test &amp; transfer to our setting</th>
+</tr></thead>
+<tbody>
+<tr><td>TopK [3]</td><td>GPT-2/4, text</td><td>residual</td><td>TopK + AuxK</td><td>none</td><td>none; baseline training recipe, keep <i>k</i> &lt; <i>d</i>/3</td></tr>
+<tr><td>BatchTopK [4]</td><td>LLMs</td><td>residual</td><td>BatchTopK</td><td>none</td><td>none; variable L0 per cell fits sparse grids</td></tr>
+<tr><td>JumpReLU [5]</td><td>Gemma-2</td><td>residual</td><td>JumpReLU</td><td>none</td><td>none; per-feature thresholds avoid survivor distortion</td></tr>
+<tr><td>Circuits [6]</td><td>LMs, open loop</td><td>residual</td><td>L1 + error term</td><td>none</td><td>feature vs. random ablation; attribution pre-ranking</td></tr>
+<tr><td>Concept-SAE [7]</td><td>ResNet-18, ViT-B/32; classification</td><td>spatial maps, mid layers</td><td>hybrid concept + L1</td><td>predicted masks</td><td>write-back edits; deep layers spatially fused</td></tr>
+<tr><td>Sharma [8]</td><td>ConvNeXt-T; FGVC-Aircraft</td><td>7&times;7 pre-GAP</td><td>L1, 8192</td><td>top cell</td><td>region blur 22.0&nbsp;% vs. 4.5&nbsp;%; single feature 0 flips</td></tr>
+<tr><td>Cones [9]</td><td>ResNet-50, ViT, DINOv2</td><td>embeddings</td><td>TopK, BatchTopK, JumpReLU</td><td>concept labels</td><td>none; sparsity/width sweet spot</td></tr>
+<tr><td>MSAE [10]</td><td>CLIP, SigLIP</td><td>pooled</td><td>Matryoshka</td><td>concepts</td><td>none; coarse-to-fine hierarchy</td></tr>
+<tr><td>USAE [11]</td><td>ResNets, ViTs</td><td>embeddings</td><td>universal</td><td>concepts</td><td>none; cross-view alignment</td></tr>
+<tr><td>Event [12]</td><td>OpenVLA, &pi;<sub>0.5</sub></td><td>residual</td><td>BatchTopK</td><td>motion events</td><td>closed loop; splice near 0&nbsp;% despite low MSE</td></tr>
+<tr><td>Not all [13]</td><td>6 VLAs</td><td>per-token residual</td><td>TopK</td><td>concepts (Cohen's d)</td><td>closed loop; pooled SAE 89.9&rarr;3.3&nbsp;%</td></tr>
+<tr><td><b>Ours</b></td><td>ResNet-18 + MDT; RoboCasa</td><td>4&times;4 / 8&times;8 pre-GAP</td><td>TopK &rarr; BatchTopK / JumpReLU</td><td>simulator masks</td><td>closed loop D-C, R-C, C-C vs. random sets</td></tr>
+</tbody>
+</table>
+<div class="caption"><b>Table 1.</b> Comparison of the reviewed papers along the axes that matter for a latent kept set.
+No prior work combines a spatial CNN tap, simulator-exact object grounding and closed-loop causal tests.</div>
+</div>
+
+<h2>6&nbsp;&nbsp;Discussion: cross-cutting findings</h2>
+<p>
+Read together, the papers agree on more than their different domains suggest. We highlight five findings that shape
+how a latent kept set has to be built and tested.
+</p>
+<p>
+<b>(1) Reconstruction error is not fidelity.</b> The strongest single result in this survey is that an SAE with good MSE
+can still destroy the policy once spliced in&nbsp;[12], and that pooling before the SAE does the same&nbsp;[13]. A closed-loop
+policy compounds small action errors over an episode, so offline metrics are not enough. Spliced success relative to
+the unmodified policy is the first number we must report, and if it is low, nothing downstream can be interpreted.
+</p>
+<p>
+<b>(2) The error term is both a fix and a loophole.</b> Keeping &epsilon; in the forward pass&nbsp;[6, 13] makes splicing
+exact and isolates the effect of an edit. But &epsilon; is computed from the full activation, including excluded objects.
+Under ILSE's definitions this is a presence-or-value leak by another name: an excluded object that the dictionary fails
+to capture still reaches the action through &epsilon;. A strict Removal test therefore needs two variants, one with the
+error term kept (the effect of the edit) and one with &epsilon; also masked for excluded cells (the stronger reading).
+</p>
+<p>
+<b>(3) Single features are the wrong unit.</b> Two independent results, from a CNN classifier&nbsp;[8] and from VLAs&nbsp;[13],
+show that removing one feature rarely changes the output. This is consistent with redundancy in overcomplete
+dictionaries and with objects spanning several cells. The unit of intervention for our kept set is therefore the set of
+all latents grounded to an object, across every cell that the object's mask covers, and the control is a random set of
+live latents with matched size and activation mass&nbsp;[6, 12].
+</p>
+<p>
+<b>(4) Granularity is an empirical question, and depth decides it.</b> Concept-SAE excludes the deepest ResNet-18
+layers because they lose localization&nbsp;[7]. At 128&times;128 input, our <span class="mono">layer4</span> has a receptive field
+much larger than its 32&times;32 pixel cell, so a latent that &ldquo;belongs&rdquo; to the drawer may fire in neighboring
+cells. Whether features are pixel-level (texture, edge), part-level (handle, rim) or object-level is exactly what
+Matryoshka prefixes&nbsp;[10] and cone containment&nbsp;[9] can measure, but only if grounding labels are clean. RoboCasa
+provides exact per-object masks per camera; we prefer them over bounding boxes, because a box around a thin or diagonal
+object such as a handle is mostly background. Clean labels do not undo spatial fusion, they only remove label noise.
+<span class="mono">layer3</span> (8&times;8) is the fallback if <span class="mono">layer4</span> latents do not stay inside masks.
+</p>
+<p>
+<b>(5) The language-blind encoder separates inventory from use.</b> In SIR's image baseline the ResNet-18 does not
+receive the instruction; language enters only in the action head. A latent kept set at <span class="mono">layer4</span> is
+therefore a <i>visual inventory</i>, the objects the encoder represents, not the objects the policy uses for a specific
+goal. Use has to be established downstream, by attribution through the action head&nbsp;[6] and by closed-loop ablation. This
+is a real difference to SIR, whose selector is language-conditioned, and it limits how directly the two kept sets can be
+compared: agreement means both rely on the same objects, not that they implement the same mechanism.
+</p>
+
+<h2>7&nbsp;&nbsp;Blueprint for the practical part</h2>
+<p>
+The findings above translate into a concrete protocol. Each step names the paper that motivates it.
+</p>
+<ol>
+<li><b>Record.</b> Roll out the trained ResNet-18 + MDT image policy and record the pre-GAP maps of both cameras at
+<span class="mono">layer4</span> (4&times;4&times;512) and <span class="mono">layer3</span> (8&times;8&times;256), together with the
+simulator's per-object masks, once per policy call (every 10-step action chunk).</li>
+<li><b>Train per-camera SAEs.</b> Start with TopK + AuxK&nbsp;[3] at 8&times; expansion and <i>k</i> well below a third of the
+channel width; compare BatchTopK&nbsp;[4] and JumpReLU&nbsp;[5] at matched L0, and pick width and sparsity with the cone
+metrics&nbsp;[9].</li>
+<li><b>Check spliced fidelity.</b> Replace the activation with the reconstruction (with and without &epsilon;) and measure
+closed-loop success against the unmodified policy&nbsp;[12]. Do not proceed below an agreed threshold.</li>
+<li><b>Ground.</b> Downsample each object mask to the 4&times;4 or 8&times;8 grid and compare each latent's in-mask
+activation share with the share expected by chance; ground each camera separately. Classify latents as pixel, part
+or object level, optionally with a Matryoshka SAE&nbsp;[10].</li>
+<li><b>Form the latent kept set</b> <i>K</i><sub>latent</sub>: the objects whose grounded latents are active at a step.
+Pre-rank latents by attribution to the action&nbsp;[6].</li>
+<li><b>Test D-C, R-C, C-C.</b> D-C: alignment with task objects above a permutation baseline. R-C: ablate all latents of
+excluded objects across their cells, write the edit back as a residual delta&nbsp;[13], and measure action change
+against a constructed input. C-C: compare success after ablating <i>K</i><sub>latent</sub> with ablating matched random
+live-latent sets and random image regions&nbsp;[8, 12].</li>
+<li><b>Compare with SIR.</b> Contrast <i>K</i><sub>latent</sub> with SIR's kept set per task, and check whether both
+expose the same biases. A universal SAE across the two cameras&nbsp;[11] is an optional extension.</li>
+</ol>
+<p>
+<b>Risks.</b> If spliced fidelity collapses, as it did for several OpenVLA layers&nbsp;[12], the latent kept set is not
+interpretable at that layer and we fall back to <span class="mono">layer3</span>. If <span class="mono">layer4</span> latents are
+spatially fused&nbsp;[7], grounding will be weak and the honest result is that the policy perceives the scene at a part or
+region level, not as objects. Both outcomes would still answer the research question.
+</p>
+
+<h2>8&nbsp;&nbsp;Conclusion</h2>
+<p>
+Explicit object selection makes a policy look explainable, but ILSE shows that in practice every design trades one of
+Discovery, Removal and Consequence against another. Sparse autoencoders offer a route that leaves the policy untouched
+and satisfies Discovery by construction. The literature tells us what that route must get right to be credible: verify
+spliced closed-loop fidelity before interpreting anything, intervene on sets of latents with matched random controls,
+ground with clean masks while expecting spatial fusion in deep layers, and keep in mind that a language-blind encoder
+reveals what the policy sees rather than what it uses. No prior work combines these elements on a spatial CNN inside a
+visuomotor policy. Whether an image policy forms an object set at all, or perceives the kitchen as parts and pixels,
+is the question our practical work will answer.
+</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>P. Mattes, J. Schwab, J. Bosch, M. X. Li, N. Blank, M.-T. Tang, M. Haberland, R. Lioutikov. Structured Image Representations for Explainable Robot Learning (SIR). <i>CVPR</i>, 2026.</li>
+<li>Anonymous. Analyzing When a Learned Subset of Objects Explains a Robot Policy: Discovery, Removal, Consequence. Under review at <i>ICLR</i>, 2027.</li>
+<li>L. Gao et al. Scaling and Evaluating Sparse Autoencoders. <i>ICLR</i>, 2025. arXiv:2406.04093.</li>
+<li>B. Bussmann, P. Leask, N. Nanda. BatchTopK Sparse Autoencoders. arXiv:2412.06410, 2024.</li>
+<li>S. Rajamanoharan et al. Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders. arXiv:2407.14435, 2024.</li>
+<li>S. Marks, C. Rager, E. J. Michaud, Y. Belinkov, D. Bau, A. Mueller. Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language Models. <i>ICLR</i>, 2025. arXiv:2403.19647.</li>
+<li>Ding, Chen, Zhao, Xu. Concept-SAE: A Controllable and Invertible Concept Interface for Sparse Autoencoders. arXiv:2509.22015, 2025.</li>
+<li>Sharma. Analyzing Visual Aircraft Representations with Sparse Autoencoders. arXiv:2606.15468, 2026.</li>
+<li>Rocchi, T. Fel, G. Franchi. A Geometric Unification of Concept Learning with Concept Cones. arXiv:2512.07355, 2025.</li>
+<li>V. Zaigrajew et al. Interpreting CLIP with Hierarchical Sparse Autoencoders. <i>ICML</i>, 2025. arXiv:2502.20578.</li>
+<li>H. Thasarathan et al. Universal Sparse Autoencoders: Interpretable Cross-Model Concept Alignment. <i>ICML</i>, 2025. arXiv:2502.03714.</li>
+<li>Jin, Chatterjee, Kumar, Paleja. Event-Grounded Sparse Autoencoders for Vision-Language-Action Policies. arXiv:2605.17204, 2026.</li>
+<li>Grant, Zhao, Wang. Not All Features Are Created Equal: A Mechanistic Study of Vision-Language-Action Models. arXiv:2603.19233, 2026.</li>
+<li>N. Elhage et al. Toy Models of Superposition. <i>Transformer Circuits Thread</i>, 2022.</li>
+<li>S. Nasiriany et al. RoboCasa: Large-Scale Simulation of Everyday Tasks for Generalist Robots. <i>RSS</i>, 2024.</li>
+<li>K. He, X. Zhang, S. Ren, J. Sun. Deep Residual Learning for Image Recognition. <i>CVPR</i>, 2016.</li>
+<li>M. Reuss, &Ouml;. E. Ya&gbreve;murlu, F. Wenzel, R. Lioutikov. Multimodal Diffusion Transformer: Learning Versatile Behavior from Multimodal Goals. <i>RSS</i>, 2024.</li>
+</ol>
+
+</body>
+</html>

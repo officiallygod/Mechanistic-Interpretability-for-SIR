@@ -896,11 +896,17 @@
             <tr>
               <td class="py-3 pr-4 font-mono">7</td>
               <td class="py-3 pr-4 font-semibold text-ios-text dark:text-ios-darkText">Compare kept set with SIR</td>
-              <td class="py-3 pr-4">Yes. Ground SAE features to objects via the dataset's bounding boxes and compare with SIR's top-k set. SIR is a different (graph) policy, so agreement means both rely on the same objects, not the same mechanism.</td>
+              <td class="py-3 pr-4">Yes. Ground SAE features to objects via the dataset's object masks (see 8) and compare with SIR's top-k set. SIR is a different (graph) policy, so agreement means both rely on the same objects, not the same mechanism.</td>
               <td class="py-3 font-mono font-bold text-ios-green">8</td>
             </tr>
             <tr>
               <td class="py-3 pr-4 font-mono">8</td>
+              <td class="py-3 pr-4 font-semibold text-ios-text dark:text-ios-darkText">Grounding labels: object masks vs. bounding boxes</td>
+              <td class="py-3 pr-4">Use masks. The dataset stores both per object and per camera (<code>_MorphMask</code>, <code>_bb</code>), exact from the simulator, so we need no VLM or segmentation model (unlike Concept-SAE). A box around a thin or diagonal object (handle, drawer front) is mostly background; a mask is not. Downsample the mask to the 8 &times; 8 / 4 &times; 4 grid and compare in-mask activation share with chance. Clean labels do not fix the spatial fusion at layer 4; they only remove label noise. Ground each camera separately, since an object can be visible in one view only.</td>
+              <td class="py-3 font-mono font-bold text-ios-green">9 / 5</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-mono">9</td>
               <td class="py-3 pr-4 font-semibold text-ios-text dark:text-ios-darkText">FiLM ResNet vs. plain ResNet</td>
               <td class="py-3 pr-4">Optional extension. The code supports a language-conditioned ResNet (<code>use_film</code>), which makes visual features goal-dependent. Needs its own trained policy, and it matters most in multi-task or door tasks where the instruction varies.</td>
               <td class="py-3 font-mono font-bold text-ios-orange">4</td>
@@ -1041,11 +1047,28 @@
             <button onclick="navigate('roadmap')" class="paper-filter-btn">Roadmap</button>
             <button onclick="navigate('progress')" class="paper-filter-btn">Progress</button>
           </div>
+          <a href="seminar_report.pdf" target="_blank" rel="noopener" class="btn-ios px-4 py-2 rounded-full bg-ios-orange hover:opacity-90 text-white font-semibold text-xs shadow-ios-button inline-flex items-center gap-1.5">
+            <span>Seminar Report (PDF)</span>
+            <span>&#8599;</span>
+          </a>
           <button onclick="navigate('papers')" class="btn-ios px-4 py-2 rounded-full bg-ios-blue hover:bg-ios-blueHover text-white font-semibold text-xs shadow-ios-button inline-flex items-center gap-1.5">
             <span>Core Papers (P1-P11)</span>
             <span>&#8594;</span>
           </button>
         </div>
+      </div>
+
+      <!-- Seminar Report Download -->
+      <div class="bg-ios-card dark:bg-ios-darkCard border border-ios-border dark:border-ios-darkBorder rounded-3xl p-5 shadow-ios flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-wider text-ios-orange">Report &middot; Draft, Dec 2026</div>
+          <div class="font-bold text-sm text-ios-text dark:text-ios-darkText mt-0.5">Remove the Oven, Break the Robot? Testing Object Explanations of Robot Policies with Sparse Autoencoders</div>
+          <p class="text-ios-secondary mt-1 leading-relaxed">7 pages. Surveys SIR, ILSE and the 11 core papers (P1-P11), compares them in one table, and ends with the Praktikum blueprint.</p>
+        </div>
+        <a href="seminar_report.pdf" target="_blank" rel="noopener" class="btn-ios flex-shrink-0 px-4 py-2 rounded-full bg-ios-orange hover:opacity-90 text-white font-semibold text-xs shadow-ios-button inline-flex items-center gap-1.5">
+          <span>Open PDF</span>
+          <span>&#8599;</span>
+        </a>
       </div>
 
       <!-- KIT Seminar Spec Strip -->
