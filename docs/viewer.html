@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Viewer | MIS</title>
+  <link rel="icon" type="image/svg+xml" href="assets/branding/mis-logo-light.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --sand: #E8DFD0; --charcoal: #292D30; --seaglass: #A8C7CC; --indigo: #182C46; --ivory: #F3EEE4; --vermillion: #D75C43; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex; flex-direction: column; color: var(--charcoal);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background-color: var(--sand);
+      background-image: radial-gradient(rgba(41, 45, 48, 0.035) 1px, transparent 0), radial-gradient(rgba(24, 44, 70, 0.02) 1px, transparent 0);
+      background-size: 24px 24px; background-position: 0 0, 12px 12px;
+    }
+    header { background: var(--ivory); border-bottom: 1px solid rgba(41, 45, 48, 0.25); }
+    .bar { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: "Bebas Neue", sans-serif; font-size: 30px; line-height: 1; color: var(--charcoal); text-decoration: none; }
+    .brand:hover { color: var(--vermillion); }
+    .meta { flex: 1; min-width: 200px; border-left: 1px solid rgba(41, 45, 48, 0.2); padding-left: 16px; }
+    .kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--vermillion); }
+    #pdfTitle { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 17px; margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    .btn {
+      height: 32px; min-width: 32px; padding: 0 10px; border: 1px solid rgba(41, 45, 48, 0.25); background: var(--ivory); color: var(--charcoal);
+      font: 600 11px "Plus Jakarta Sans", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: background-color .15s, color .15s, border-color .15s;
+    }
+    .btn:hover { border-color: var(--vermillion); color: var(--vermillion); }
+    .btn.solid { background: var(--charcoal); color: var(--ivory); border-color: var(--charcoal); }
+    .btn.solid:hover { background: var(--vermillion); border-color: var(--vermillion); color: var(--ivory); }
+    .sep { width: 1px; height: 22px; background: rgba(41, 45, 48, 0.2); margin: 0 4px; }
+    #pageInput { width: 44px; height: 32px; text-align: center; border: 1px solid rgba(41, 45, 48, 0.25); background: #fff; font: 500 12px "JetBrains Mono", monospace; color: var(--charcoal); }
+    #zoomLabel { min-width: 46px; text-align: center; }
+    #pdfPages { flex: 1; overflow: auto; padding: 24px 16px 48px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .pdf-page { background: #fff; box-shadow: 0 1px 0 rgba(41, 45, 48, 0.15), 6px 6px 0 rgba(24, 44, 70, 0.12); border: 1px solid rgba(41, 45, 48, 0.2); flex-shrink: 0; }
+    .pdf-page canvas { display: block; }
+    #pdfStatus { margin: 48px auto; max-width: 520px; padding: 20px; border: 1px solid rgba(41, 45, 48, 0.25); background: var(--ivory); font-family: "Newsreader", Georgia, serif; font-size: 17px; text-align: center; }
+    @media (max-width: 640px) { .meta { border-left: 0; padding-left: 0; } .hide-sm { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="./" title="Back to the site">MIS.</a>
+      <div class="meta">
+        <div class="kicker">Reader | PDF</div>
+        <h1 id="pdfTitle">Loading&hellip;</h1>
+      </div>
+      <div class="tools">
+        <button class="btn" id="prevBtn" title="Previous page (&larr;)">&larr;</button>
+        <input id="pageInput" type="number" min="1" value="1" aria-label="Page number"><span>/ <span id="pageCount">&ndash;</span></span>
+        <button class="btn" id="nextBtn" title="Next page (&rarr;)">&rarr;</button>
+        <span class="sep hide-sm"></span>
+        <button class="btn" id="zoomOut" title="Zoom out">&minus;</button>
+        <span id="zoomLabel">100%</span>
+        <button class="btn" id="zoomIn" title="Zoom in">+</button>
+        <button class="btn hide-sm" id="fitBtn" title="Fit page width">Fit</button>
+        <span class="sep hide-sm"></span>
+        <a class="btn" id="rawLink" href="#" target="_blank" rel="noopener" title="Open in the browser's own viewer">Raw</a>
+        <a class="btn solid" id="downloadLink" href="#">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="pdfPages"><div id="pdfStatus" hidden></div></main>
+  <script type="module" src="assets/pdf-viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Viewer | MIS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    // Same theme preference as the iOS portal (localStorage "theme").
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+  </script>
+  <style>
+    :root {
+      --bg: #F5F5F7; --card: rgba(255, 255, 255, 0.82); --border: rgba(0, 0, 0, 0.08); --text: #1D1D1F; --secondary: #86868B;
+      --blue: #0071E3; --blue-hover: #0077ED; --chip: rgba(0, 0, 0, 0.05); --chip-hover: rgba(0, 0, 0, 0.1); --page-shadow: 0 12px 40px -4px rgba(0, 0, 0, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+    }
+    html.dark {
+      --bg: #0A0D14; --card: rgba(19, 24, 36, 0.82); --border: #1F2639; --text: #F5F5F7; --secondary: #949EAE;
+      --chip: rgba(255, 255, 255, 0.1); --chip-hover: rgba(255, 255, 255, 0.2); --page-shadow: 0 12px 40px -4px rgba(0, 0, 0, 0.6);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; transition: background-color .25s, color .25s; }
+    header { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--border); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+    .bar { max-width: 1200px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); }
+    .back img { height: 22px; }
+    .logo-dark { display: none; }
+    html.dark .logo-light { display: none; }
+    html.dark .logo-dark { display: inline; }
+    .meta { flex: 1; min-width: 200px; }
+    .kicker { font: 600 10px "SF Mono", "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); }
+    #pdfTitle { font-size: 15px; font-weight: 600; margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+    .tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 500 12px "SF Mono", "JetBrains Mono", monospace; color: var(--secondary); }
+    .group { display: inline-flex; align-items: center; gap: 2px; background: var(--chip); padding: 3px; border-radius: 999px; }
+    .btn {
+      height: 30px; min-width: 30px; padding: 0 11px; border: 0; border-radius: 999px; background: transparent; color: var(--text); cursor: pointer;
+      font: 600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+      transition: background-color .18s cubic-bezier(.4, 0, .2, 1), transform .18s;
+    }
+    .btn:hover { background: var(--chip-hover); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--blue); color: #fff; box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25); padding: 0 14px; }
+    .btn.primary:hover { background: var(--blue-hover); }
+    #pageInput { width: 40px; height: 26px; text-align: center; border: 0; border-radius: 8px; background: var(--card); color: var(--text); font: 500 12px "SF Mono", "JetBrains Mono", monospace; }
+    #zoomLabel { min-width: 44px; text-align: center; color: var(--text); }
+    #pdfPages { flex: 1; overflow: auto; padding: 28px 16px 56px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+    .pdf-page { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: var(--page-shadow); flex-shrink: 0; }
+    .pdf-page canvas { display: block; }
+    #pdfStatus { margin: 56px auto; max-width: 480px; padding: 22px; border-radius: 24px; background: var(--card); border: 1px solid var(--border); text-align: center; font-size: 14px; }
+    @media (max-width: 640px) { .hide-sm { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="back" href="./" title="Back to the site">
+        <img class="logo-light" src="../assets/branding/mis-logo-light.svg" alt="MIS">
+        <img class="logo-dark" src="../assets/branding/mis-logo-dark.svg" alt="MIS">
+      </a>
+      <div class="meta">
+        <div class="kicker">PDF Reader</div>
+        <h1 id="pdfTitle">Loading&hellip;</h1>
+      </div>
+      <div class="tools">
+        <div class="group">
+          <button class="btn" id="prevBtn" title="Previous page (&larr;)">&lsaquo;</button>
+          <input id="pageInput" type="number" min="1" value="1" aria-label="Page number"><span>&nbsp;/ <span id="pageCount">&ndash;</span>&nbsp;</span>
+          <button class="btn" id="nextBtn" title="Next page (&rarr;)">&rsaquo;</button>
+        </div>
+        <div class="group">
+          <button class="btn" id="zoomOut" title="Zoom out">&minus;</button>
+          <span id="zoomLabel">100%</span>
+          <button class="btn" id="zoomIn" title="Zoom in">+</button>
+          <button class="btn hide-sm" id="fitBtn" title="Fit page width">Fit</button>
+        </div>
+        <a class="btn hide-sm" id="rawLink" href="#" target="_blank" rel="noopener" title="Open in the browser's own viewer">Open raw</a>
+        <a class="btn primary" id="downloadLink" href="#">Download</a>
+      </div>
+    </div>
+  </header>
+  <main id="pdfPages"><div id="pdfStatus" hidden></div></main>
+  <script type="module" src="../assets/pdf-viewer.js"></script>
+</body>
+</html>
